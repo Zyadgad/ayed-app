@@ -14,12 +14,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use the newest Xcode
+      - name: Pick the newest Xcode that has the iOS SDK
         run: |
-          XC=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
-          echo "Using $XC"
-          sudo xcode-select -s "$XC"
+          for XC in $(ls -d /Applications/Xcode_*.app | sort -Vr); do
+            if DEVELOPER_DIR="$XC/Contents/Developer" xcodebuild -showsdks 2>/dev/null | grep -q "iphoneos"; then
+              echo "Using $XC"; sudo xcode-select -s "$XC"; break
+            fi
+          done
           xcodebuild -version
+          xcodebuild -showsdks | grep -i ios || true
 
       - uses: actions/setup-node@v4
         with:
@@ -48,7 +51,9 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+          set -o pipefail
+          xcodebuild -list -project ios/App/App.xcodeproj
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
             -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/App.xcarchive \
             -allowProvisioningUpdates \
             -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
@@ -56,7 +61,7 @@ jobs:
             DEVELOPMENT_TEAM=$TEAM_ID CODE_SIGN_STYLE=Automatic \
             PRODUCT_BUNDLE_IDENTIFIER=com.ayedcard.app \
             MARKETING_VERSION=1.0.0 CURRENT_PROJECT_VERSION=${{ github.run_number }} \
-            archive | xcpretty || exit ${PIPESTATUS[0]}
+            archive 2>&1 | (command -v xcbeautify >/dev/null && xcbeautify --renderer github-actions || cat)
 
       - name: Export & upload to App Store Connect
         env:
