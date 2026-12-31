@@ -117,8 +117,13 @@ pw = uuid.uuid4().hex
 kc = os.path.join(TMP, 'ayed-signing.keychain-db')
 p12_path = os.path.join(TMP, 'dist.p12')
 with open(p12_path, 'wb') as f:
-    f.write(pkcs12.serialize_key_and_certificates(b'ayed', key, cert, None,
-            serialization.BestAvailableEncryption(pw.encode())))
+    # macOS security يقرأ بس تشفير PKCS12 القديم (3DES + SHA1)
+    enc = (serialization.PrivateFormat.PKCS12.encryption_builder()
+           .kdf_rounds(50000)
+           .key_cert_algorithm(pkcs12.PBES.PBESv1SHA1And3KeyTripleDESCBC)
+           .hmac_hash(hashes.SHA1())
+           .build(pw.encode()))
+    f.write(pkcs12.serialize_key_and_certificates(b'ayed', key, cert, None, enc))
 # شهادة أبل الوسيطة (WWDR G3) عشان سلسلة الثقة
 wwdr = os.path.join(TMP, 'wwdr.cer')
 try:
@@ -130,7 +135,10 @@ except Exception as e:
 
 def sh(*a):
     print('$', ' '.join(a[:3]), '…')
-    subprocess.run(a, check=True)
+    r = subprocess.run(a, capture_output=True, text=True)
+    if r.returncode != 0:
+        print((r.stdout + r.stderr)[-2000:])
+        die('command failed: ' + ' '.join(a[:2]))
 
 
 sh('security', 'create-keychain', '-p', pw, kc)
