@@ -4,17 +4,39 @@
   "webDir": "www",
   "server": {
     "url": "https://ayedcard.com/admin.html?app=ios",
-    "allowNavigation": ["ayedcard.com", "www.ayedcard.com", "*.firebaseapp.com", "*.googleapis.com", "*.gstatic.com", "cdn.jsdelivr.net"]
+    "allowNavigation": [
+      "ayedcard.com",
+      "www.ayedcard.com",
+      "*.firebaseapp.com",
+      "*.googleapis.com",
+      "*.gstatic.com",
+      "cdn.jsdelivr.net"
+    ]
   },
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#F4F6FB",
+    "backgroundColor": "#062a70",
     "limitsNavigationsToAppBoundDomains": false,
     "scheme": "Ayed"
   },
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 1200, "launchAutoHide": true, "backgroundColor": "#062a70", "showSpinner": false },
-    "StatusBar": { "style": "LIGHT", "overlaysWebView": true },
-    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "launchAutoHide": true,
+      "backgroundColor": "#062a70",
+      "showSpinner": false,
+      "launchFadeOutDuration": 0
+    },
+    "StatusBar": {
+      "style": "LIGHT",
+      "overlaysWebView": true
+    },
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    }
   }
 }
