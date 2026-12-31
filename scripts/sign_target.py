@@ -3,7 +3,7 @@
 import os, re
 PBX = 'ios/App/App.xcodeproj/project.pbxproj'
 team = os.environ.get('TEAM_ID', 'Q2L4H7LUPW')
-prof = os.environ['PROFILE_NAME']
+prof = os.environ.get('PROFILE_NAME') or 'Ayed CI AppStore'
 s = open(PBX).read()
 n = 0
 def fix(m):
